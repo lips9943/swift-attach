@@ -84,7 +84,8 @@ struct SyntaxUtil {
         
         return MemberSyntax(
             name: name,
-            type: eraseExpr(from: typeName),
+//            type: eraseExpr(from: typeName),
+            type: typeName,
             attributes: attributes,
             scope: scope,
             isOptional: type.is(OptionalTypeSyntax.self),

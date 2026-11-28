@@ -54,7 +54,7 @@ extension ServiceMacro: MemberMacro {
                           let parameterValue = firstValue.arguments.first?.type {
                     return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? = Container().resolve(impl: \(raw: parameterValue), protocol: \(raw: member.type).self, scope: \(raw: scope))"
                 } else {
-                    return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? = Container().resolve(impl: \"\(raw: member.type)Impl\", protocol: \(raw: member.type).self, scope: \(raw: scope))"
+                    return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? = Container().resolve(impl: \"\(raw: SyntaxUtil.eraseExpr(from: member.type))Impl\", protocol: \(raw: member.type).self, scope: \(raw: scope))"
                 }
             }
         
