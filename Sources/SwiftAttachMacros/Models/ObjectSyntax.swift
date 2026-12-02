@@ -10,6 +10,7 @@ struct ObjectSyntax {
     let inheritType: [String]?
     let type: ObjectType
     let scope: ScopeSyntax
+    let attributes: [Attribute]
 }
 
 enum ObjectType {

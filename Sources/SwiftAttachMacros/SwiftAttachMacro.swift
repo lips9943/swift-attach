@@ -12,12 +12,14 @@ struct SwiftAttachPlugin: CompilerPlugin {
         ServiceMacro.self,
         PropertyInjectionMacro.self,
         AttachConfigMacro.self,
+        DeinitResourceMacro.self,
         
         // Non Functional Macros
         IgnoreMacro.self,
         NonImplementMacro.self,
         SingletonMacro.self,
-        NamedMacro.self
+        NamedMacro.self,
+        WeakMacro.self
     ]
 }
 

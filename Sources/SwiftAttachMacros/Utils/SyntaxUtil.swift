@@ -10,26 +10,41 @@ struct SyntaxUtil {
     static func objectType(
         from declaration: some DeclSyntaxProtocol
     ) -> ObjectSyntax? {
+        let getAtrributes: (AttributeListSyntax) -> [Attribute] = { attributeList in
+            return attributeList
+                .compactMap { $0.as(AttributeSyntax.self)}
+                .map {
+                    let name = $0.attributeName.trimmedDescription
+                    guard let list = $0.arguments?.as(LabeledExprListSyntax.self) else { return Attribute(name: name, arguments: []) }
+                    
+                    var arguments: [(String?, String)] = []
+                    for argument in list {
+                        arguments.append((argument.label?.text, argument.expression.trimmedDescription))
+                    }
+                    
+                    return Attribute(name: name, arguments: arguments)
+                }
+        }
         if let decl = declaration.as(StructDeclSyntax.self) {
             let inheritType = decl.inheritanceClause?.inheritedTypes.compactMap { $0.type.trimmedDescription }
             let scope = scopesFromModifiers(decl.modifiers)
-            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .struct, scope: scope)
+            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .struct, scope: scope, attributes: getAtrributes(decl.attributes))
         } else if let decl = declaration.as(ClassDeclSyntax.self) {
             let inheritType = decl.inheritanceClause?.inheritedTypes.compactMap { $0.type.trimmedDescription }
             let scope = scopesFromModifiers(decl.modifiers)
-            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .class, scope: scope)
+            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .class, scope: scope, attributes: getAtrributes(decl.attributes))
         } else if let decl = declaration.as(ActorDeclSyntax.self) {
             let inheritType = decl.inheritanceClause?.inheritedTypes.compactMap { $0.type.trimmedDescription }
             let scope = scopesFromModifiers(decl.modifiers)
-            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .actor, scope: scope)
+            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .actor, scope: scope, attributes: getAtrributes(decl.attributes))
         } else if let decl = declaration.as(ProtocolDeclSyntax.self) {
             let inheritType = decl.inheritanceClause?.inheritedTypes.compactMap { $0.type.trimmedDescription }
             let scope = scopesFromModifiers(decl.modifiers)
-            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .protocol, scope: scope)
+            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .protocol, scope: scope, attributes: getAtrributes(decl.attributes))
         } else if let decl = declaration.as(EnumDeclSyntax.self) {
             let inheritType = decl.inheritanceClause?.inheritedTypes.compactMap { $0.type.trimmedDescription }
             let scope = scopesFromModifiers(decl.modifiers)
-            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .enum, scope: scope)
+            return ObjectSyntax(name: decl.name.text, inheritType: inheritType, type: .enum, scope: scope, attributes: getAtrributes(decl.attributes))
         } else {
             return nil
         }
