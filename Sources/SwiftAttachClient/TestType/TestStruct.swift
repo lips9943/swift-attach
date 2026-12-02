@@ -11,7 +11,7 @@ protocol TestStructService {
 }
 
 struct TestStructServiceImpl: TestStructService {
-    var count: Int
+    var count: Int = 0
     
     mutating func add() {
         count += 1
