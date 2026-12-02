@@ -29,7 +29,6 @@ extension PropertyInjectionMacro: AccessorMacro {
             CompileErrorHandler.e(declaration, context, message: "\'?\' or \'!\' is required.")
         }
         
-//        guard !member.attributes.contains(where: {$0 == "Ignore"}) else { return [] }
         return [
             """
             get { _\(raw: member.name) }

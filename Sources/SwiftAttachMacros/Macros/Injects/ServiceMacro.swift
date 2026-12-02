@@ -47,15 +47,17 @@ extension ServiceMacro: MemberMacro {
                          member.type.contains("Usecase") ||
                          member.type.contains("Util") ||
                          member.type.contains("ViewModel") ||
-                         member.type.contains("Context")) ||
+                         member.type.contains("Context") ||
+                         member.type.contains("DataSource")) ||
                          member.attributes.contains(where: { $0.name == "NonImplement" })
                 else { return nil }
-                let scope = member.attributes.contains(where: { $0.name == "Singleton" }) ? ".shared" : ".transient"
+                var scope = member.attributes.contains(where: { $0.name == "Singleton" }) ? ".shared" : ".transient"
+                scope = member.attributes.contains(where: { $0.name == "Weak" }) ? ".weak" : scope
                 if member.attributes.contains(where: { $0.name == "NonImplement" }) {
                     return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? {Container().resolveOptional(\(raw: member.type).self, scope: \(raw: scope))}"
                 } else if member.attributes.contains(where: { $0.name == "Named" }),
                           let firstValue = member.attributes.first,
-                          let parameterValue = firstValue.arguments.first?.type {
+                          let parameterValue = firstValue.arguments.first?.value {
                     return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? { Container().resolve(impl: \(raw: parameterValue), protocol: \(raw: member.type).self, scope: \(raw: scope)) }"
                 } else {
                     return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? { Container().resolve(impl: \"\(raw: SyntaxUtil.eraseExpr(from: member.type))Impl\", protocol: \(raw: member.type).self, scope: \(raw: scope)) }"
@@ -98,6 +100,7 @@ extension ServiceMacro: MemberAttributeMacro {
            type.contains("Usecase") ||
            type.contains("Util") ||
            type.contains("ViewModel") ||
+           type.contains("DataSource") ||
            type.contains("Context")
         {
             return [ AttributeSyntax("@PropertyInjection") ]
