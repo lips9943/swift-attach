@@ -43,9 +43,13 @@ extension ServiceMacro: MemberMacro {
                 guard member.attributes.contains(where: { $0.name == "Named"}) ||
                         (member.type.contains("Service") ||
                          member.type.contains("Repository") ||
+                         member.type.contains("UseCase") ||
+                         member.type.contains("Usecase") ||
                          member.type.contains("Util") ||
                          member.type.contains("ViewModel") ||
-                         member.type.contains("Context")) else { return nil }
+                         member.type.contains("Context")) ||
+                         member.attributes.contains(where: { $0.name == "NonImplement" })
+                else { return nil }
                 let scope = member.attributes.contains(where: { $0.name == "Singleton" }) ? ".shared" : ".transient"
                 if member.attributes.contains(where: { $0.name == "NonImplement" }) {
                     return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? = Container().resolveOptional(\(raw: member.type).self, scope: \(raw: scope))"

@@ -20,5 +20,6 @@ class DoubleProtocolImplements {
 @AttachConfig
 struct DoubleProtocolConfiguration {
     @Named("DoubleClasses")
+    @Singleton
     func getDoubles() -> A & B { TestService() }
 }

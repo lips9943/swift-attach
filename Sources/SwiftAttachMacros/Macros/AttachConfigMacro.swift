@@ -27,15 +27,16 @@ extension AttachConfigMacro: MemberMacro {
             .map { SyntaxUtil.findFunctionSyntax(funcDecl: $0) }
             .compactMap {
                 guard let returnType = $0.returnType else { return nil }
+                let scope = $0.attributes.contains(where: { $0.name == "Singleton" }) ? ".shared" : ".transient"
                 if $0.attributes.contains(where: {$0.name == "NonImplement"}) {
-                    return "container.register(impl: \($0.name)(), scope: .transient)"
+                    return "container.register(impl: \($0.name)(), scope: \(scope))"
                 } else if $0.attributes.contains(where: { $0.name == "Named" }),
                           let firstValue = $0.attributes.first,
                           let parameterValue = firstValue.arguments.first?.type {
                     
-                    return "container.register(customKey: \(parameterValue), protocol: (\(returnType)).self, impl: \($0.name)(), scope: .transient)"
+                    return "container.register(customKey: \(parameterValue), protocol: (\(returnType)).self, impl: \($0.name)(), scope: \(scope))"
                 } else {
-                    return "container.register(customKey: \"\(SyntaxUtil.eraseExpr(from: returnType))Impl\", protocol: (\(returnType)).self, impl: \($0.name)(), scope: .transient)"
+                    return "container.register(customKey: \"\(SyntaxUtil.eraseExpr(from: returnType))Impl\", protocol: (\(returnType)).self, impl: \($0.name)(), scope: \(scope))"
                 }
             }.joined(separator: "\n")
         
