@@ -27,9 +27,9 @@ extension ServiceMacro: MemberMacro {
         var variable: String
         switch objects.type {
         case .class:
-            variable = "lazy var"
+            variable = "var"
         case .struct, .actor:
-            variable = "let"
+            variable = "var"
         case .protocol, .enum:
             CompileErrorHandler.e(declaration, context, message: "do not support the Object")
             return []
@@ -52,13 +52,13 @@ extension ServiceMacro: MemberMacro {
                 else { return nil }
                 let scope = member.attributes.contains(where: { $0.name == "Singleton" }) ? ".shared" : ".transient"
                 if member.attributes.contains(where: { $0.name == "NonImplement" }) {
-                    return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? = Container().resolveOptional(\(raw: member.type).self, scope: \(raw: scope))"
+                    return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? {Container().resolveOptional(\(raw: member.type).self, scope: \(raw: scope))}"
                 } else if member.attributes.contains(where: { $0.name == "Named" }),
                           let firstValue = member.attributes.first,
                           let parameterValue = firstValue.arguments.first?.type {
-                    return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? = Container().resolve(impl: \(raw: parameterValue), protocol: \(raw: member.type).self, scope: \(raw: scope))"
+                    return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? { Container().resolve(impl: \(raw: parameterValue), protocol: \(raw: member.type).self, scope: \(raw: scope)) }"
                 } else {
-                    return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? = Container().resolve(impl: \"\(raw: SyntaxUtil.eraseExpr(from: member.type))Impl\", protocol: \(raw: member.type).self, scope: \(raw: scope))"
+                    return "private \(raw: variable) _\(raw: member.name): \(raw: member.type)? { Container().resolve(impl: \"\(raw: SyntaxUtil.eraseExpr(from: member.type))Impl\", protocol: \(raw: member.type).self, scope: \(raw: scope)) }"
                 }
             }
         
@@ -92,7 +92,14 @@ extension ServiceMacro: MemberAttributeMacro {
             }
         }
         
-        if type.contains("Service") || type.contains("Repository") || type.contains("ViewModel") || type.contains("Util") || type.contains("Context") {
+        if type.contains("Service") ||
+           type.contains("Repository") ||
+           type.contains("UseCase") ||
+           type.contains("Usecase") ||
+           type.contains("Util") ||
+           type.contains("ViewModel") ||
+           type.contains("Context")
+        {
             return [ AttributeSyntax("@PropertyInjection") ]
         }
         
